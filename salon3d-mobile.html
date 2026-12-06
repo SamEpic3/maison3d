@@ -1118,11 +1118,12 @@ function build() {
     const ucx = (ux0 + ux1) / 2;
     bar(ucx - 0.006, ucx + 0.006, 0.09, 0.102, -zc, zc);                        // traverse basse entre montants
     bar(ucx - 0.006, ucx + 0.006, ytop - 0.17, ytop - 0.158, -zc, zc);          // traverse haute entre montants
-    // plateau : cadre de métal + planche de bois vieilli
-    bar(-L / 2, L / 2, Ht - 0.05, Ht, -Wd / 2, -Wd / 2 + 0.004); bar(-L / 2, L / 2, Ht - 0.05, Ht, Wd / 2 - 0.004, Wd / 2);
-    bar(-L / 2, -L / 2 + 0.004, Ht - 0.05, Ht, -Wd / 2, Wd / 2); bar(L / 2 - 0.004, L / 2, Ht - 0.05, Ht, -Wd / 2, Wd / 2);
-    bar(-L / 2, L / 2, Ht - 0.05, Ht - 0.045, -Wd / 2, Wd / 2);
-    const top = mesh(new THREE.BoxGeometry(L - 0.012, 0.035, Wd - 0.012), M.reclaimed); top.position.set(0, Ht - 0.025, 0); g.add(top);
+    // plateau : même emprise que la base (x de -L/2 à ux1, z de ±(zc + tb/2)) ; cadre de métal + planche de bois vieilli
+    const xa = -L / 2, xb = ux1, hz = zc + tb / 2;
+    bar(xa, xb, Ht - 0.05, Ht, -hz, -hz + 0.004); bar(xa, xb, Ht - 0.05, Ht, hz - 0.004, hz);
+    bar(xa, xa + 0.004, Ht - 0.05, Ht, -hz, hz); bar(xb - 0.004, xb, Ht - 0.05, Ht, -hz, hz);
+    bar(xa, xb, Ht - 0.05, Ht - 0.045, -hz, hz);
+    const top = mesh(new THREE.BoxGeometry(xb - xa - 0.012, 0.035, 2 * hz - 0.012), M.reclaimed); top.position.set((xa + xb) / 2, Ht - 0.025, 0); g.add(top);
     g.position.set(0.56, 0.001, 0.52); scene.add(g); makeDynamic(g, 4);
   }
 
