@@ -710,10 +710,10 @@ function build() {
     rug: std(TX.rug, { bumpScale: 3 }),
     tileWarm: std(TX.tileWarm, { bumpScale: 1 }),
     tileGrey: std(rep(TX.tileGrey, 4, 2), { bumpScale: 1 }),
-    tileStair: std(rotSet(TX.tileStair, 3.39 / 1.8, 0.975 / 0.9), { bumpScale: 1 }),
+    tileStair: std(rotSet(TX.tileStair, 0.975 / 0.9, 3.39 / 1.8), { bumpScale: 1 }),
     greige: std(TX.plaster, { color: 0xb9b0a5, bumpScale: 0.8 }),
     thresh: new THREE.MeshStandardMaterial({ color: 0x9a6a38, roughness: 0.6 }),
-    floorX: std(rotSet(TX.floor, 1.05, 3.42), { bumpScale: 2.0 }),
+    floorX: std(rotSet(TX.floor, 3.42, 1.05), { bumpScale: 2.0 }),
     rattan: std(rep(TX.rattan, 3, 2), { bumpScale: 3, side: THREE.DoubleSide }),
     oak: std(TX.oak, { bumpScale: 0.5 }),
     black: new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.55 }),
@@ -891,12 +891,12 @@ function build() {
   /* ---------- coin repas (aperçu : murs, sol, porte arrière) ---------- */
   const EX0 = PX1, EX1 = 7.55, EZ0 = 0.20, EZ1 = 2.80;
   boxXYZ(AX1, EX1 + T, -0.02, 0.002, EZ0, EZ1, M.floorX, { cast: false });
-  boxXYZ(AX1, EX1 + T, 0, H, EZ0 - T, EZ0, M.greige, o);
-  boxXYZ(AX1, EX1 + T, 0, H, EZ1, EZ1 + T, M.greige, o);
+  // murs latéraux du coin repas : pas encore vus sur les photos -> invisibles, mais le joueur ne peut pas les traverser
+  staticBox(AX1, EX1 + T, 0, H, EZ0 - T, EZ0); staticBox(AX1, EX1 + T, 0, H, EZ1, EZ1 + T);
   boxXYZ(EX1, EX1 + T, 0, H, EZ0, EZ1, M.greige, o);
   { const c = boxXYZ(AX1 - 0.1, EX1 + T + 0.1, H, H + 0.12, EZ0 - T - 0.1, EZ1 + T + 0.1, M.wall.clone(), { uv: 1.2 }); extraCeilings.push(c); }
-  base(EX0, EX1, EZ0, EZ0 + 0.016); base(EX0, EX1, EZ1 - 0.016, EZ1); base(EX1 - 0.016, EX1, EZ0, EZ1);
-  crown(EZ1 - EZ0, Math.PI, EX1, EZ1); crown(EX1 - EX0, -Math.PI / 2, EX1, EZ0); crown(EX1 - EX0, Math.PI / 2, EX0, EZ1); crown(EZ1 - EZ0, 0, EX0, EZ0);
+  base(EX1 - 0.016, EX1, EZ0, EZ1);
+  crown(EZ1 - EZ0, Math.PI, EX1, EZ1); crown(EZ1 - EZ0, 0, EX0, EZ0);
   // porte arrière (isolée, petite fenêtre) sur le mur du fond
   {
     const dz0 = 1.50, dw = 0.86, dh = 2.03;
@@ -922,7 +922,7 @@ function build() {
   boxXYZ(BX0, BX1, -0.02, 0.004, BZ0, BZ1, M.tileStair, { cast: false });
   skin(DX0, DX1, 0.001, 0.009, LB - 0.05, LB, M.thresh);                        // barre de seuil
   boxXYZ(BX0 - T, BX0, 0, H, BZ0, BZ1 + T, M.greige, o);                        // mur du fond (porte du garde-robe)
-  boxXYZ(BX1, BX1 + T, 0, H, BZ0 - T, BZ1 + T, M.greige, o);                    // bout côté caméra
+  staticBox(BX1, BX1 + T, 0, H, BZ0 - T, BZ1 + T);                              // bout côté caméra : pas encore vu -> mur invisible (collision seulement)
   boxXYZ(BX0 - T, BX1 + T, 0, H, BZ1, BZ1 + T, M.greige, o);                    // mur d'en face (2 portes)
   boxXYZ(W + T, BX1, 0, H, BZ0 - T, BZ0, M.greige, o);                          // mur « salon », au-delà du mur avancé
   skin(BX0, DX0, 0, H, LB, LB + 0.003, M.greige); skin(DX1, W + T, 0, H, LB, LB + 0.003, M.greige);
@@ -937,11 +937,10 @@ function build() {
   gb(scene, 3.492, 3.748, 1.402, 1.758, BZ0 + 0.022, BZ0 + 0.024, M.white);
   gb(scene, 3.54, 3.70, 1.50, 1.66, BZ0 + 0.024, BZ0 + 0.026, new THREE.MeshStandardMaterial({ color: 0x8c8c90, roughness: 0.9 }));
   // plinthes et moulures
-  base(BX0, BX0 + 0.016, BZ0, BZ1); base(BX1 - 0.016, BX1, BZ0, BZ1); base(BX0, BX1, BZ1 - 0.016, BZ1);
+  base(BX0, BX0 + 0.016, BZ0, BZ1); base(BX0, BX1, BZ1 - 0.016, BZ1);
   base(BX0, DX0, LB, LB + 0.016); base(DX1, BX1, LB, LB + 0.016);
   crown(BZ1 - BZ0, 0, BX0, BZ0);                // mur du fond
   crown(BX1 - BX0, Math.PI / 2, BX0, BZ1);      // mur d'en face
-  crown(BZ1 - BZ0, Math.PI, BX1, BZ1);          // bout côté caméra
   crown(BX1 - BX0, -Math.PI / 2, BX1, BZ0);     // mur « salon »
   const hl2 = new THREE.PointLight(0xfff0dd, 1.0, 6, 2); hl2.position.set(3.3, 2.2, BZ0 + 0.5); scene.add(hl2); hallLights.push(hl2);
 
