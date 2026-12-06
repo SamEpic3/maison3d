@@ -328,6 +328,17 @@ function buildTextures() {
   });
   T.tileWarm = tile([0.46, 0.36, 0.29], 0.45, 100);
   T.tileGrey = tile([0.64, 0.61, 0.57], 0.18, 200);
+  // Céramique 30 × 60 posée en escalier : 3 colonnes de 30 cm (0,9 m) × 3 carreaux de 60 cm (1,8 m), décalage de 20 cm entre colonnes
+  T.tileStair = genTex(768, 1536, (u, v, o) => {
+    const col = Math.floor(u * 3), lu = u * 3 - col;
+    const vv = (v * 3 - col / 3 + 3) % 3, row = Math.floor(vv), lv = vv - row;
+    const ti = col + row * 3;
+    const mot = fbm(u, v, 6, 10, 4, 300 + ti), vein = fbm(u, v, 3, 14, 4, 311 + ti), k = hash(ti, 7, 1);
+    let m = 0.90 + 0.12 * (mot - 0.5) + 0.10 * (k - 0.5) - 0.10 * smooth(0.5, 0.7, vein);
+    let r = 0.60 * m, g = 0.54 * m, b = 0.46 * m, hh = 0.6, ro = 0.16;
+    if (Math.min(lu, 1 - lu) * 256 < 2.5 || Math.min(lv, 1 - lv) * 512 < 2.5) { r = 0.50; g = 0.48; b = 0.45; hh = 0.1; ro = 0.95; }
+    o.r = r; o.g = g; o.b = b; o.h = hh + 0.1 * mot; o.ro = ro + 0.1 * mot;
+  });
 
   // --- Rotin tressé (abat-jour, panier)
   T.rattan = genTex(256, 256, (u, v, o) => {
@@ -699,7 +710,7 @@ function build() {
     rug: std(TX.rug, { bumpScale: 3 }),
     tileWarm: std(TX.tileWarm, { bumpScale: 1 }),
     tileGrey: std(rep(TX.tileGrey, 4, 2), { bumpScale: 1 }),
-    tileGreyB: std(rep(TX.tileGrey, 2.0, 1.7), { bumpScale: 1 }),
+    tileStair: std(rotSet(TX.tileStair, 3.39 / 1.8, 0.975 / 0.9), { bumpScale: 1 }),
     greige: std(TX.plaster, { color: 0xb9b0a5, bumpScale: 0.8 }),
     thresh: new THREE.MeshStandardMaterial({ color: 0x9a6a38, roughness: 0.6 }),
     floorX: std(rotSet(TX.floor, 1.05, 3.42), { bumpScale: 2.0 }),
@@ -818,7 +829,7 @@ function build() {
       }
       const kn = (x, y) => { const k = mesh(new THREE.SphereGeometry(0.027, 14, 10), M.black); k.position.set(x, y, 0.05); g.add(k); const r = cyl(0.007, 0.007, 0.03, M.black, 8); r.rotation.x = Math.PI / 2; r.position.set(x, y, 0.035); g.add(r); };
       if (o.leaves) { kn(w / 2 - 0.07, 0.95); kn(w / 2 + 0.07, 0.95); }
-      else if (o.flat) { gb(g, w - 0.058, w - 0.046, 0.78, 1.0, 0.02, 0.045, M.black); gb(g, w - 0.012, w, 0.15, 0.30, 0.0, 0.024, M.metal); gb(g, w - 0.012, w, h - 0.30, h - 0.15, 0.0, 0.024, M.metal); }
+      else if (o.flat) { gb(g, 0.046, 0.058, 0.78, 1.0, 0.02, 0.045, M.black); gb(g, w - 0.012, w, 0.15, 0.30, 0.0, 0.024, M.metal); gb(g, w - 0.012, w, h - 0.30, h - 0.15, 0.0, 0.024, M.metal); }
       else kn(o.knob === 'r' ? w - 0.065 : 0.065, 0.95);
     }
     return g;
@@ -903,31 +914,36 @@ function build() {
   }
   const hl3 = new THREE.PointLight(0xfff0dd, 1.0, 5, 2); hl3.position.set(6.3, 2.2, 1.5); scene.add(hl3); hallLights.push(hl3);
 
-  /* ---------- corridor B : derrière la porte française (tuiles grises, portes blanches) ---------- */
-  const BX0 = 0.95, BX1 = W + T, BZ0 = LB, BZ1 = 5.62, RZ = LB + T;
-  boxXYZ(BX0, BX1, -0.02, 0.004, BZ0, BZ1, M.tileGreyB, { cast: false });
-  skin(DX0, DX1, 0.001, 0.009, LB - 0.05, LB, M.thresh);                      // barre de seuil
-  boxXYZ(BX0 - T, BX1 + T, 0, H, BZ1, BZ1 + T, M.greige, o);                  // mur du fond (portes)
-  boxXYZ(BX0 - T, BX0, 0, H, RZ, BZ1 + T, M.greige, o);                       // bout du corridor
-  boxXYZ(BX1, BX1 + T, 0, H, BZ0, BZ1 + T, M.greige, o);                      // côté de la porte française
-  skin(BUMP_X, DX0, 0, H, LB, LB + 0.003, M.greige); skin(DX1, BX1, 0, H, LB, LB + 0.003, M.greige);
-  skin(BX0, BUMP_X, 0, H, RZ, RZ + 0.003, M.greige);
-  put(doorUnit(0.76, 2.03, { panels: true, knob: 'l' }), 3.16, BZ1, Math.PI);     // porte 1 (vis-à-vis de la porte française)
-  put(doorUnit(0.66, 2.03, { panels: true, knob: 'l' }), 2.11, BZ1, Math.PI);     // porte 2
-  put(doorUnit(0.61, 2.03, { flat: true }), BX0, 5.59, Math.PI / 2);              // porte lisse du fond
-  // cadre au mur (à droite)
-  gb(scene, 1.20, 1.50, 1.38, 1.78, RZ, RZ + 0.022, M.black);
-  gb(scene, 1.222, 1.478, 1.402, 1.758, RZ + 0.022, RZ + 0.024, M.white);
-  gb(scene, 1.27, 1.43, 1.50, 1.66, RZ + 0.024, RZ + 0.026, new THREE.MeshStandardMaterial({ color: 0x8c8c90, roughness: 0.9 }));
-  base(BX0, BX1, BZ1 - 0.016, BZ1); base(BX0, BX0 + 0.016, RZ, BZ1); base(BX1 - 0.016, BX1, BZ0, BZ1);
-  base(BX0, BUMP_X, RZ, RZ + 0.016); base(BUMP_X, DX0, LB, LB + 0.016); base(DX1, BX1, LB, LB + 0.016);
-  crown(BX1 - BX0, Math.PI / 2, BX0, BZ1);      // mur des portes
-  crown(BZ1 - RZ, 0, BX0, RZ);                  // bout du corridor
-  crown(BZ1 - BZ0, Math.PI, BX1, BZ1);          // côté porte française
-  crown(T, 0, BUMP_X, LB);
-  crown(BUMP_X - BX0, -Math.PI / 2, BUMP_X, RZ);
-  crown(BX1 - BUMP_X, -Math.PI / 2, BX1, LB);
-  const hl2 = new THREE.PointLight(0xfff0dd, 1.0, 5, 2); hl2.position.set(2.0, 2.2, 5.1); scene.add(hl2); hallLights.push(hl2);
+  /* ---------- corridor B : derrière la porte du salon (céramique 30×60 en escalier) ----------
+     Il court le long de x, derrière le mur avancé. Largeur = 3 1/4 carreaux de 30 cm (0,975 m).
+     Mur « salon » (z = LB) : coin du fond → 42 cm → porte du salon → 105 cm → autre porte.
+     Mur d'en face : une porte presque dans le coin, l'autre à 32 cm. Portes 30 × 80 po (0,762 × 2,032 m). */
+  const BX0 = DX0 - 0.42, BX1 = 5.35, BZ0 = LB, BZ1 = LB + 0.975, DWB = 0.762, DHB = 2.032;
+  boxXYZ(BX0, BX1, -0.02, 0.004, BZ0, BZ1, M.tileStair, { cast: false });
+  skin(DX0, DX1, 0.001, 0.009, LB - 0.05, LB, M.thresh);                        // barre de seuil
+  boxXYZ(BX0 - T, BX0, 0, H, BZ0, BZ1 + T, M.greige, o);                        // mur du fond (porte du garde-robe)
+  boxXYZ(BX1, BX1 + T, 0, H, BZ0 - T, BZ1 + T, M.greige, o);                    // bout côté caméra
+  boxXYZ(BX0 - T, BX1 + T, 0, H, BZ1, BZ1 + T, M.greige, o);                    // mur d'en face (2 portes)
+  boxXYZ(W + T, BX1, 0, H, BZ0 - T, BZ0, M.greige, o);                          // mur « salon », au-delà du mur avancé
+  skin(BX0, DX0, 0, H, LB, LB + 0.003, M.greige); skin(DX1, W + T, 0, H, LB, LB + 0.003, M.greige);
+  { const c = boxXYZ(BX1 - 0.2, BX1 + T + 0.1, H, H + 0.12, BZ0 - 0.2, BZ1 + T + 0.1, M.wall.clone(), { uv: 1.2 }); extraCeilings.push(c); }
+  put(doorUnit(0.76, DH, { noLeaf: true }), DX0, LB, 0);                        // encadrement de la porte du salon (côté corridor)
+  put(doorUnit(DWB, DHB, { panels: true, knob: 'r' }), 4.19, BZ0, 0);           // autre porte, à 105 cm de la porte du salon
+  put(doorUnit(DWB, DHB, { panels: true, knob: 'r' }), BX0 + 0.05 + DWB, BZ1, Math.PI);   // porte presque dans le coin
+  put(doorUnit(DWB, DHB, { panels: true, knob: 'l' }), BX0 + 0.05 + DWB + 0.32 + DWB, BZ1, Math.PI); // 32 cm plus loin
+  put(doorUnit(0.61, 2.032, { flat: true }), BX0, BZ1 - 0.06, Math.PI / 2);     // porte lisse du garde-robe, au fond
+  // cadre au mur (côté salon, entre les deux portes)
+  gb(scene, 3.47, 3.77, 1.38, 1.78, BZ0, BZ0 + 0.022, M.black);
+  gb(scene, 3.492, 3.748, 1.402, 1.758, BZ0 + 0.022, BZ0 + 0.024, M.white);
+  gb(scene, 3.54, 3.70, 1.50, 1.66, BZ0 + 0.024, BZ0 + 0.026, new THREE.MeshStandardMaterial({ color: 0x8c8c90, roughness: 0.9 }));
+  // plinthes et moulures
+  base(BX0, BX0 + 0.016, BZ0, BZ1); base(BX1 - 0.016, BX1, BZ0, BZ1); base(BX0, BX1, BZ1 - 0.016, BZ1);
+  base(BX0, DX0, LB, LB + 0.016); base(DX1, BX1, LB, LB + 0.016);
+  crown(BZ1 - BZ0, 0, BX0, BZ0);                // mur du fond
+  crown(BX1 - BX0, Math.PI / 2, BX0, BZ1);      // mur d'en face
+  crown(BZ1 - BZ0, Math.PI, BX1, BZ1);          // bout côté caméra
+  crown(BX1 - BX0, -Math.PI / 2, BX1, BZ0);     // mur « salon »
+  const hl2 = new THREE.PointLight(0xfff0dd, 1.0, 6, 2); hl2.position.set(3.3, 2.2, BZ0 + 0.5); scene.add(hl2); hallLights.push(hl2);
 
   /* ---------- fenêtre ---------- */
   const fz0 = -0.10, fz1 = -0.03;
