@@ -1379,7 +1379,7 @@ function build() {
   windowLight.position.set((WX0 + WX1) / 2, (WY0 + WY1) / 2, 0.02);
   windowLight.lookAt((WX0 + WX1) / 2, (WY0 + WY1) / 2, 2);
   scene.add(windowLight);
-  fill = new THREE.PointLight(0xfff4e6, 1.4, 8, 2); fill.position.set(1.6, 0.4, 1.8); scene.add(fill);
+  fill = new THREE.PointLight(0xfff4e6, 1.4, 8, 2); fill.position.set(1.6, 0.4, 1.8); fill.visible = false; scene.add(fill); // désactivée : créait des reflets au centre du salon
 }
 
 /* =====================================================================
@@ -1390,8 +1390,8 @@ function setMode(n) {
   night = n;
   sun.visible = !n;
   windowLight.intensity = n ? 0.25 : 3.2; windowLight.color.set(n ? 0x30406a : 0xe6efff);
-  hemi.intensity = n ? 0.06 : 0.55;
-  fill.intensity = n ? 0.25 : 1.4; fill.color.set(n ? 0xffb066 : 0xfff4e6);
+  hemi.intensity = n ? 0.12 : 0.85;
+  fill.intensity = 0; fill.color.set(n ? 0xffb066 : 0xfff4e6);
   lamp.intensity = n ? 9 : 0;
   shadeMat.emissiveIntensity = n ? 0.9 : 0;
   lamp.userData.bulb.material.emissiveIntensity = n ? 4 : 0.2;
