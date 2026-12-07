@@ -1032,7 +1032,10 @@ function build() {
   boxXYZ(AX1, EX1 + T, -0.04, 0.0, DZ, EZ1, M.white, { cast: false });
   tileFloor(AX1, EX1 + T, DZ, EZ1);
   boxXYZ(XW - T, AX1, -0.04, 0.0, LB, EZ1, M.white, { cast: false }); tileFloor(XW - T, AX1, LB, EZ1);                                                         // cuisine : prolonge exactement la céramique du corridor aux 3 portes
-  boxXYZ(XW - T, EX1 + T, 0, H, EZ1, EZ1 + T, M.greige, o);                               // mur du fond de la cuisine (porte-patio)
+  const PD0 = XW + 1.35, PD1 = PD0 + 1.8, PDH = 2.12;                                    // ouverture de la porte-patio dans le mur du fond
+  boxXYZ(XW - T, PD0, 0, H, EZ1, EZ1 + T, M.greige, o); boxXYZ(PD1, EX1 + T, 0, H, EZ1, EZ1 + T, M.greige, o);   // mur du fond de la cuisine
+  boxXYZ(PD0, PD1, PDH, H, EZ1, EZ1 + T, M.greige, o); boxXYZ(PD0, PD1, -0.04, 0.02, EZ1, EZ1 + T, M.thresh);
+  staticBox(PD0, PD1, 0, H, EZ1, EZ1 + T);
   boxXYZ(XW - T, PX1, 0, H, LB - T, LB, M.greige, o);                                        // décrochement : face du mur du corridor/rangement, de la salle à manger (x = PX1) jusqu'au mur reculé (x = XW)
   boxXYZ(XW - T, XW, 2.032, H, LB, LB + 0.975, M.greige, o);                               // haut de l'ouverture du corridor, reculé lui aussi
   put(doorUnit(0.975, 2.032, { noLeaf: true }), XW - T, LB, -Math.PI / 2);
@@ -1105,14 +1108,18 @@ function build() {
     fb(EX1 - 0.40, EX1, 0, 0.88, 2.80, 4.40, black);
     fb(EX1 - 0.28, EX1 - 0.02, 1.95, 2.25, 3.00, 4.10, cream, false);
     // cuisine : comptoir le long du mur +x (armoires + dessus + armoires hautes), îlot, tabourets, frigo, rangements côté salle de bain
-    fb(EX1 - 0.62, EX1, 0, 0.90, 4.85, 8.00, cream); fb(EX1 - 0.66, EX1, 0.90, 0.94, 4.85, 8.00, counter, false);
-    fb(EX1 - 0.35, EX1, 1.45, 2.25, 5.05, 7.85, cream, false);
+    // jusqu'au mur de la porte-patio : armoires, cuisinière (30 po), caisson de 16 po entre la cuisinière et le mur
+    const SZ0 = EZ1 - 0.41 - 0.76, SZ1 = EZ1 - 0.41;
+    fb(EX1 - 0.62, EX1, 0, 0.90, 4.85, SZ0, cream); fb(EX1 - 0.66, EX1, 0.90, 0.94, 4.85, SZ0, counter, false);
+    fb(EX1 - 0.62, EX1, 0, 0.90, SZ1, EZ1, cream); fb(EX1 - 0.66, EX1, 0.90, 0.94, SZ1, EZ1, counter, false);
+    fb(EX1 - 0.62, EX1 - 0.01, 0, 0.90, SZ0, SZ1, steel); fb(EX1 - 0.64, EX1, 0.90, 0.93, SZ0, SZ1, black, false);   // cuisinière
+    fb(EX1 - 0.35, EX1, 1.45, H, 5.05, EZ1, cream, false);                                                           // armoires hautes jusqu'au plafond
     fb(EX1 - 0.60, EX1 - 0.02, 0.0, 0.85, 6.05, 6.65, steel, false);           // lave-vaisselle
     const ix0 = EX1 - 0.62 - 1.0 - 1.15, ix1 = ix0 + 1.15, iz0 = 5.75, iz1 = 7.45;
     fb(ix0, ix1, 0, 0.90, iz0, iz1, cream); fb(ix0 - 0.08, ix1 + 0.08, 0.90, 0.94, iz0 - 0.08, iz1 + 0.08, counter, false);
     for (const sx of [0.3, 0.85]) fb(ix0 + sx - 0.17, ix0 + sx + 0.17, 0, 0.68, iz0 - 0.55 - 0.17, iz0 - 0.55 + 0.17, black, false);
     fb(XW, XW + 0.78, 0, 1.78, EZ1 - 0.98, EZ1 - 0.04, steel);                  // frigo
-    fb(XW, XW + 0.62, 1.82, 2.40, EZ1 - 1.0, EZ1 - 0.04, cream, false);
+    fb(XW, XW + 0.62, 1.82, H, EZ1 - 1.0, EZ1 - 0.04, cream, false);
     // armoire la plus proche du corridor : coin à 45° (bas, comptoir et haut)
     const prism = (x0, x1, y0, y1, z0, z1, c, m, solid) => {
       const sh = new THREE.Shape(); sh.moveTo(x0, -z0); sh.lineTo(x1 - c, -z0); sh.lineTo(x1, -(z0 + c)); sh.lineTo(x1, -z1); sh.lineTo(x0, -z1); sh.closePath();
@@ -1121,12 +1128,15 @@ function build() {
     };
     { const z0 = LB + 1.175, z1 = EZ1 - 1.02;
       prism(XW, XW + 0.62, 0, 0.90, z0, z1, 0.5, cream, true); prism(XW, XW + 0.66, 0.90, 0.94, z0, z1, 0.5, counter, false);
-      prism(XW, XW + 0.35, 1.45, 2.25, z0, z1, 0.3, cream, false); }
+      prism(XW, XW + 0.35, 1.45, H, z0, z1, 0.3, cream, false); }
     // porte-patio coulissante au fond de la cuisine, avec son store
-    const px0 = XW + 1.35, px1 = px0 + 1.8, wz = EZ1 - 0.02;   // porte-patio déplacée vers la droite (côté salle de bain, après le frigo)
-    gb(scene, px0, px1, 0.02, 2.1, wz - 0.05, wz, white); gb(scene, px0 + 0.07, px1 - 0.07, 0.09, 2.03, wz - 0.06, wz - 0.052, new THREE.MeshStandardMaterial({ color: 0x1a2230, roughness: 0.1, metalness: 0.2 }));
-    gb(scene, (px0 + px1) / 2 - 0.03, (px0 + px1) / 2 + 0.03, 0.09, 2.03, wz - 0.07, wz - 0.05, white);
-    gb(scene, px0 - 0.1, px1 + 0.1, 2.15, 2.30, wz - 0.12, wz - 0.01, mat(0xd8d3c8, 0.9));
+    const px0 = PD0, px1 = PD1, wz = EZ1 + 0.06;   // porte-patio coulissante vitrée (on voit à travers)
+    const glass = new THREE.MeshStandardMaterial({ color: 0xcfe0ee, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.16, depthWrite: false });
+    gb(scene, px0 + 0.02, px1 - 0.02, 0.02, 0.09, wz - 0.06, wz, white); gb(scene, px0 + 0.02, px1 - 0.02, PDH - 0.09, PDH, wz - 0.06, wz, white);
+    gb(scene, px0 + 0.02, px0 + 0.09, 0.02, PDH, wz - 0.06, wz, white); gb(scene, px1 - 0.09, px1 - 0.02, 0.02, PDH, wz - 0.06, wz, white);
+    gb(scene, (px0 + px1) / 2 - 0.035, (px0 + px1) / 2 + 0.035, 0.02, PDH, wz - 0.07, wz + 0.005, white);
+    gb(scene, px0 + 0.09, px1 - 0.09, 0.09, PDH - 0.09, wz - 0.035, wz - 0.03, glass);
+    gb(scene, px0 - 0.1, px1 + 0.1, 2.16, 2.32, EZ1 - 0.12, EZ1 - 0.01, mat(0xd8d3c8, 0.9));
   }
   // porte arrière (isolée, petite fenêtre) sur le mur du fond
   {
