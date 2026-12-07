@@ -848,7 +848,7 @@ function build() {
   // mur gauche (divan)
   boxXYZ(-T, 0, 0, H, -T, LB + T, M.wall, o);
   // mur de la fenêtre
-  boxXYZ(-T, WX0, 0, H, -T, 0, M.wall, o);
+  boxXYZ(0, WX0, 0, H, -T, 0, M.wall, o);
   boxXYZ(WX1, W + T, 0, H, -T, 0, M.wall, o);
   boxXYZ(WX0, WX1, 0, WY0, -T, 0, M.wall, o);
   boxXYZ(WX0, WX1, WY1, H, -T, 0, M.wall, o);
@@ -861,7 +861,7 @@ function build() {
   boxXYZ(DX1, W + T, 0, H, LT, LB, M.wall, o);
   boxXYZ(DX0, DX1, DH, H, LT, LB, M.wall, o);
   // mur du fond en retrait (derrière la bibliothèque)
-  boxXYZ(-T, BUMP_X, 0, H, LB, LB + T, M.wall, o);
+  boxXYZ(0, Math.min(BUMP_X, 1.84), 0, H, LB, LB + T, M.wall, o);
 
   // plafond (peut être rendu invisible tout en gardant ses ombres)
   ceiling = boxXYZ(-T - 0.2, W + 1.6, H, H + 0.12, -T - 0.2, LB + 1.5, M.wall.clone(), { uv: 1.2, solid: true });
@@ -953,15 +953,15 @@ function build() {
   boxXYZ(FD0, FD1, 2.03, H, -T, 0, M.greige, o); staticBox(FD0, FD1, 0, H, -T, 0);
   boxXYZ(AX0, PX1, 0, H, AZ1, AZ1 + T, M.wall, o);                           // mur droit (clair), jusqu'au fond de l'entrée
   // mur du fond de l'entrée : petit mur, puis ouverture cadrée vers la salle à manger
-  boxXYZ(AX1, PX1, 0, H, -T, NZ, M.greige, o);
+  boxXYZ(AX1, PX1, 0, H, 0, NZ, M.greige, o);
   boxXYZ(AX1, PX1, 2.03, H, NZ, AZ1, M.greige, o);
-  boxXYZ(AX1, PX1, 0, H, AZ1, 1.95, M.greige, o);
+  boxXYZ(AX1, PX1, 0, H, AZ1 + T, 1.95, M.greige, o);
   put(doorUnit(AZ1 - NZ, 2.03, { noLeaf: true }), AX1, NZ, -Math.PI / 2);
   // garde-robe à portes pliantes (4 vantaux) sur le mur gauche
   put(doorUnit(1.14, 2.05, { leaves: 4 }), 3.50, AZ0, 0);
   { const c = boxXYZ(CLX - 0.1, PX1 + 0.1, H, H + 0.12, -T - 0.1, AZ1 + T + 0.1, M.wall.clone(), { uv: 1.2 }); extraCeilings.push(c); }
   // plinthes, moulures
-  base(AX0, CLX, AZ0, AZ0 + 0.016); base(AX0, AX1, AZ1 - 0.016, AZ1); base(CLX + T, AX1, 0, 0.016); base(AX1 - 0.016, AX1, 0, NZ); base(CLX + T, CLX + T + 0.016, 0, AZ0);
+  base(AX0, CLX, AZ0, AZ0 + 0.016); base(AX0, AX1, AZ1 - 0.016, AZ1); base(CLX + T, FD0, 0, 0.016); base(FD1, AX1, 0, 0.016); base(AX1 - 0.016, AX1, 0, NZ); base(CLX + T, CLX + T + 0.016, 0, AZ0);
   crown(CLX - AX0, -Math.PI / 2, CLX, AZ0); crown(AX1 - AX0, Math.PI / 2, AX0, AZ1);
   crown(AX1 - CLX - T, -Math.PI / 2, AX1, 0); crown(AZ1, Math.PI, AX1, AZ1);
   const hlE = new THREE.PointLight(0xfff0dd, 0.9, 5, 2); hlE.position.set(5.2, 2.2, 0.8); scene.add(hlE); hallLights.push(hlE);
@@ -1036,7 +1036,7 @@ function build() {
   boxXYZ(XW - T, PX1, 0, H, LB - T, LB, M.greige, o);                                        // décrochement : face du mur du corridor/rangement, de la salle à manger (x = PX1) jusqu'au mur reculé (x = XW)
   boxXYZ(XW - T, XW, 2.032, H, LB, LB + 0.975, M.greige, o);                               // haut de l'ouverture du corridor, reculé lui aussi
   put(doorUnit(0.975, 2.032, { noLeaf: true }), XW - T, LB, -Math.PI / 2);
-  boxXYZ(XW - T, XW, 0, H, LB + 0.975, EZ1 + T, M.greige, o);                              // mur sud de la cuisine, reculé
+  boxXYZ(XW - T, XW, 0, H, LB + 0.975, EZ1, M.greige, o);                              // mur sud de la cuisine, reculé
   base(XW, PX1, LB, LB + 0.016); base(XW, XW + 0.016, LB + 0.975, EZ1);
   base(PX1, EX1, EZ1 - 0.016, EZ1); crown(EX1 - EX0, Math.PI / 2, EX0, EZ1);
   const hl4 = new THREE.PointLight(0xfff0dd, 1.0, 6, 2); hl4.position.set(PX1 + 1.8, 2.2, 6.6); scene.add(hl4); hallLights.push(hl4);
@@ -1051,7 +1051,7 @@ function build() {
     const kn = cyl(0.025, 0.025, 0.04, M.black, 14); kn.rotation.x = Math.PI / 2; kn.position.set(0.07, 1.0, 0.04); g.add(kn);
     put(g, PX1, 2.712, Math.PI / 2);
   }
-  boxXYZ(AX1, PX1, 0, H, 2.712, LB, M.greige, o);
+  boxXYZ(AX1, PX1, 0, H, 2.712, LB - T, M.greige, o);
   base(PX1, PX1 + 0.016, 2.712, LB);
   // cage d'escalier (z 1,71 -> 3,05) : palier puis marches qui descendent vers le salon
   { const SZ0 = AZ1 + T, SZ1 = 3.05, SW = M.wall, tl = M.tileWarm;
@@ -1068,7 +1068,7 @@ function build() {
     boxXYZ(PX1, kx0, ky0, ky1, EZ0 - T, EZ0, M.greige, o); boxXYZ(kx1, EX1 + T, ky0, ky1, EZ0 - T, EZ0, M.greige, o);
     const gl = new THREE.MeshStandardMaterial({ color: 0xcfe0ee, transparent: true, opacity: 0.25, roughness: 0.05 });
     gb(scene, kx0, kx1, ky0, ky1, EZ0 - 0.06, EZ0 - 0.055, gl);
-    const fr = (x0, x1, y0, y1) => gb(scene, x0, x1, y0, y1, EZ0 - 0.09, EZ0 + 0.01, M.white);
+    const fr = (x0, x1, y0, y1) => gb(scene, x0 - 0.002, x1 + 0.002, y0 - 0.002, y1 + 0.002, EZ0 - 0.09, EZ0 + 0.01, M.white);   // léger débordement : évite les faces coplanaires avec le mur
     fr(kx0 - 0.04, kx1 + 0.04, ky0 - 0.04, ky0); fr(kx0 - 0.04, kx1 + 0.04, ky1, ky1 + 0.04);
     fr(kx0 - 0.04, kx0, ky0, ky1); fr(kx1, kx1 + 0.04, ky0, ky1);
     for (let i = 1; i < 4; i++) { const x = kx0 + (kx1 - kx0) * i / 4; fr(x - 0.02, x + 0.02, ky0, ky1); }
@@ -1103,8 +1103,8 @@ function build() {
     }
     for (const hx of [PX1 + 0.55, PX1 + 1.15]) fb(hx - 0.26, hx + 0.26, 0.0, 0.95, 0.30 - 0.26 + 0.26, 0.82, white);
     fb(PX1 + 0.02, PX1 + 0.32, 0, 1.0, 0.02, 0.32, black);
-    fb(EX1 - 0.40, EX1, 0, 0.88, 2.35, 3.95, black);
-    fb(EX1 - 0.28, EX1 - 0.02, 1.95, 2.25, 2.55, 3.65, cream, false);
+    fb(EX1 - 0.40, EX1, 0, 0.88, 2.80, 4.40, black);
+    fb(EX1 - 0.28, EX1 - 0.02, 1.95, 2.25, 3.00, 4.10, cream, false);
     // cuisine : comptoir le long du mur +x (armoires + dessus + armoires hautes), îlot, tabourets, frigo, rangements côté salle de bain
     fb(EX1 - 0.62, EX1, 0, 0.90, 4.85, 8.00, cream); fb(EX1 - 0.66, EX1, 0.90, 0.94, 4.85, 8.00, counter, false);
     fb(EX1 - 0.35, EX1, 1.45, 2.25, 5.05, 7.85, cream, false);
@@ -1114,10 +1114,17 @@ function build() {
     for (const sx of [0.3, 0.85]) fb(ix0 + sx - 0.17, ix0 + sx + 0.17, 0, 0.68, iz0 - 0.55 - 0.17, iz0 - 0.55 + 0.17, black, false);
     fb(XW, XW + 0.78, 0, 1.78, EZ1 - 0.98, EZ1 - 0.04, steel);                  // frigo
     fb(XW, XW + 0.62, 1.82, 2.40, EZ1 - 1.0, EZ1 - 0.04, cream, false);
-    fb(XW, XW + 0.62, 0, 0.90, LB + 1.175, EZ1 - 1.02, cream); fb(XW, XW + 0.66, 0.90, 0.94, LB + 1.175, EZ1 - 1.02, counter, false);
-    fb(XW, XW + 0.35, 1.45, 2.25, LB + 1.175, EZ1 - 1.02, cream, false);
+    // armoire la plus proche du corridor : coin à 45° (bas, comptoir et haut)
+    const prism = (x0, x1, y0, y1, z0, z1, c, m, solid) => {
+      const sh = new THREE.Shape(); sh.moveTo(x0, -z0); sh.lineTo(x1 - c, -z0); sh.lineTo(x1, -(z0 + c)); sh.lineTo(x1, -z1); sh.lineTo(x0, -z1); sh.closePath();
+      const g = new THREE.ExtrudeGeometry(sh, { depth: y1 - y0, bevelEnabled: false }); g.rotateX(-Math.PI / 2); g.translate(0, y0, 0);
+      const me = mesh(g, m, solid ? { solid: true } : {}); scene.add(me); if (solid) registerStatic(me); return me;
+    };
+    { const z0 = LB + 1.175, z1 = EZ1 - 1.02;
+      prism(XW, XW + 0.62, 0, 0.90, z0, z1, 0.5, cream, true); prism(XW, XW + 0.66, 0.90, 0.94, z0, z1, 0.5, counter, false);
+      prism(XW, XW + 0.35, 1.45, 2.25, z0, z1, 0.3, cream, false); }
     // porte-patio coulissante au fond de la cuisine, avec son store
-    const px0 = PX1 + 1.6, px1 = px0 + 1.8, wz = EZ1 - 0.02;
+    const px0 = XW + 0.95, px1 = px0 + 1.8, wz = EZ1 - 0.02;   // porte-patio déplacée vers la droite (côté salle de bain, après le frigo)
     gb(scene, px0, px1, 0.02, 2.1, wz - 0.05, wz, white); gb(scene, px0 + 0.07, px1 - 0.07, 0.09, 2.03, wz - 0.06, wz - 0.052, new THREE.MeshStandardMaterial({ color: 0x1a2230, roughness: 0.1, metalness: 0.2 }));
     gb(scene, (px0 + px1) / 2 - 0.03, (px0 + px1) / 2 + 0.03, 0.09, 2.03, wz - 0.07, wz - 0.05, white);
     gb(scene, px0 - 0.1, px1 + 0.1, 2.15, 2.30, wz - 0.12, wz - 0.01, mat(0xd8d3c8, 0.9));
@@ -1164,10 +1171,11 @@ function build() {
   boxXYZ(BX0, BX1, -0.04, 0.0, BZ0, BZ1, M.white, { cast: false }); tileFloor(BX0, BX1, BZ0, BZ1);
   skin(DX0, DX1, 0.001, 0.009, LB - 0.05, LB, M.thresh);                        // barre de seuil
   boxXYZ(BX0 - T, BX0, 0, H, BZ0, BZ1 + T, M.greige, o);                        // mur du fond (porte du garde-robe)
-  boxXYZ(BX0 - T, BX1 + T, 0, H, BZ1, BZ1 + T, M.greige, o);                    // mur d'en face (2 portes)
+  boxXYZ(BX0, BX1, 0, H, BZ1, BZ1 + T, M.greige, o);                    // mur d'en face (2 portes)
   boxXYZ(W + T, BX1, 0, H, BZ0 - T, BZ0, M.greige, o);                          // mur « salon », au-delà du mur avancé
   skin(BX0, DX0, 0, H, LB, LB + 0.003, M.greige); skin(DX1, W + T, 0, H, LB, LB + 0.003, M.greige);
   { const c = boxXYZ(4.74, BX1 + T + 0.1, H, H + 0.12, BZ0 - 0.2, BZ1 + T + 0.1, M.wall.clone(), { uv: 1.2 }); extraCeilings.push(c); }
+  extraCeilings.forEach((c, i) => { c.position.y -= 0.0012 * (i + 1); });   // plafonds qui se chevauchent : décalage millimétrique contre le scintillement
   put(doorUnit(0.76, DH, { noLeaf: true }), DX0, LB, 0);                        // encadrement de la porte du salon (côté corridor)
   put(doorUnit(DWB, DHB, { panels: true, knob: 'r' }), 4.19, BZ0, 0);           // autre porte, à 105 cm de la porte du salon
   put(doorUnit(DWB, DHB, { panels: true, knob: 'r' }), BX0 + 0.05 + DWB, BZ1, Math.PI);   // porte presque dans le coin
