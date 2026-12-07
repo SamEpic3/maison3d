@@ -1041,7 +1041,8 @@ function build() {
   put(doorUnit(0.975, 2.032, { noLeaf: true }), XW - T, LB, -Math.PI / 2);
   boxXYZ(XW - T, XW, 0, H, LB + 0.975, EZ1, M.greige, o);                              // mur sud de la cuisine, reculé
   base(XW, PX1, LB, LB + 0.016); base(XW, XW + 0.016, LB + 0.975, EZ1);
-  base(PX1, EX1, EZ1 - 0.016, EZ1); crown(EX1 - EX0, Math.PI / 2, EX0, EZ1);
+  base(PX1, EX1, EZ1 - 0.016, EZ1);
+  crown(EX1 - 0.35 - (XW + 0.62), Math.PI / 2, XW + 0.62, EZ1);                            // mur du fond : du frigo jusqu'aux armoires hautes
   const hl4 = new THREE.PointLight(0xfff0dd, 1.0, 6, 2); hl4.position.set(PX1 + 1.8, 2.2, 6.6); scene.add(hl4); hallLights.push(hl4);
   // cloison sud de la salle à manger / cuisine : escalier vers le bas (z 1,95 -> 2,85), rangement, ouverture vers le corridor B (z 4,60 -> 5,575)
     boxXYZ(AX1, PX1, 2.032, H, 1.95, 2.712, M.greige, o);
@@ -1091,46 +1092,150 @@ function build() {
   { const c = boxXYZ(AX1 - 0.1, EX1 + T + 0.1, H, H + 0.12, EZ0 - T - 0.1, EZ1 + T + 0.1, M.wall.clone(), { uv: 1.2 }); extraCeilings.push(c); }
   { const c = boxXYZ(XW - T - 0.1, AX1, H, H + 0.12, LB, EZ1 + T + 0.1, M.wall.clone(), { uv: 1.2 }); extraCeilings.push(c); }
   base(EX1 - 0.016, EX1, EZ0, EZ1);
-  crown(EZ1 - EZ0, Math.PI, EX1, EZ1); crown(EZ1 - EZ0, 0, EX0, EZ0);
-  /* ---- meubles principaux, très approximatifs (volumes seulement, pour juger des dimensions) ---- */
+  crown(5.05 - EZ0, Math.PI, EX1, 5.05);                                                   // mur du fond de la salle à manger, jusqu'aux armoires hautes
+  crown(LB - EZ0 + 0.105, 0, EX0, EZ0);                                                    // mur de la cloison : s'arrête au coin (retour de 0,105 m)
+  crown(PX1 - XW, -Math.PI / 2, PX1, LB);                                                  // autre mur (face du décrochement)
+  crown(LB + 1.175 - LB, 0, XW, LB);                                                       // haut de l'ouverture du corridor, jusqu'aux armoires
+  /* ---- meubles et appareils de la salle à manger et de la cuisine ---- */
   {
     const mat = (c, ro = 0.7, me = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: ro, metalness: me });
-    const walnut = mat(0x6b4430, 0.5), cream = mat(0xf0e7d0, 0.6), counter = mat(0x5f5646, 0.4), black = mat(0x1b1b1d, 0.6), steel = mat(0x9a9ea3, 0.35, 0.7), chairM = mat(0x1f2528, 0.9), white = mat(0xf2f2f2, 0.6);
+    const woodTex = canvasTex(256, 256, (c, w, h) => {
+      c.fillStyle = '#6b4430'; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 170; i++) {
+        const x = Math.random() * w, a = 0.05 + Math.random() * 0.12;
+        c.strokeStyle = Math.random() < 0.6 ? `rgba(35,20,12,${a})` : `rgba(160,108,74,${a})`; c.lineWidth = 0.6 + Math.random() * 1.8;
+        c.beginPath(); c.moveTo(x, 0); c.bezierCurveTo(x + (Math.random() - 0.5) * 14, h * 0.33, x + (Math.random() - 0.5) * 14, h * 0.66, x + (Math.random() - 0.5) * 8, h); c.stroke();
+      }
+    });
+    const walnut = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.42 });
+    const cream = mat(0xf0e7d0, 0.55), creamBody = mat(0xd6ccb2, 0.7), counter = mat(0x5f5646, 0.35), black = mat(0x1b1b1d, 0.6), blackSoft = mat(0x2a2b30, 0.5);
+    const steel = mat(0xb6babf, 0.3, 0.6), steelD = mat(0x6d7075, 0.4, 0.5), chairM = mat(0x1f2528, 0.9), white = mat(0xf2f2f2, 0.6), glassDark = mat(0x0c0e12, 0.1, 0.3);
     const fb = (x0, x1, y0, y1, z0, z1, m, solid = true) => boxXYZ(x0, x1, y0, y1, z0, z1, m, solid ? { solid: true } : {});
-    // salle à manger : table (2,2 m, sens z), 6 chaises, 2 chaises hautes, étagère d'angle, buffet noir, climatiseur mural
-    const cx = (PX1 + EX1) / 2 - 0.1, tz0 = 0.95, tz1 = 3.15;
-    fb(cx - 0.52, cx + 0.52, 0.72, 0.77, tz0, tz1, walnut);
-    for (const sx of [-0.4, 0.4]) fb(cx + sx - 0.02, cx + sx + 0.02, 0, 0.72, tz0 + 0.1, tz1 - 0.1, black, false);
-    for (const sx of [-1, 1]) for (const cz of [1.3, 2.05, 2.8]) {
-      const x = cx + sx * 0.78; fb(x - 0.22, x + 0.22, 0.43, 0.47, cz - 0.22, cz + 0.22, chairM); fb(x + sx * 0.18 - 0.02, x + sx * 0.22 + 0.02, 0.47, 0.9, cz - 0.22, cz + 0.22, chairM, false);
-    }
-    fb(PX1 + 0.02, PX1 + 0.32, 0, 1.0, 0.02, 0.32, black);
-    fb(EX1 - 0.40, EX1, 0, 0.88, 2.80, 4.40, black);
-    fb(EX1 - 0.28, EX1 - 0.02, 1.95, 2.25, 3.00, 4.10, cream, false);
-    // cuisine : comptoir le long du mur +x (armoires + dessus + armoires hautes), îlot, tabourets, frigo, rangements côté salle de bain
-    // jusqu'au mur de la porte-patio : armoires, cuisinière (30 po), caisson de 16 po entre la cuisinière et le mur
-    const SZ0 = EZ1 - 0.41 - 0.76, SZ1 = EZ1 - 0.41;
-    fb(EX1 - 0.62, EX1, 0, 0.90, 4.85, SZ0, cream); fb(EX1 - 0.66, EX1, 0.90, 0.94, 4.85, SZ0, counter, false);
-    fb(EX1 - 0.62, EX1, 0, 0.90, SZ1, EZ1, cream); fb(EX1 - 0.66, EX1, 0.90, 0.94, SZ1, EZ1, counter, false);
-    fb(EX1 - 0.62, EX1 - 0.01, 0, 0.90, SZ0, SZ1, steel); fb(EX1 - 0.64, EX1, 0.90, 0.93, SZ0, SZ1, black, false);   // cuisinière
-    fb(EX1 - 0.35, EX1, 1.45, H, 5.05, EZ1, cream, false);                                                           // armoires hautes jusqu'au plafond
-    fb(EX1 - 0.60, EX1 - 0.02, 0.0, 0.85, 6.05, 6.65, steel, false);           // lave-vaisselle
-    const ix0 = EX1 - 0.62 - 1.0 - 1.15, ix1 = ix0 + 1.15, iz0 = 5.75, iz1 = 7.45;
-    fb(ix0, ix1, 0, 0.90, iz0, iz1, cream); fb(ix0 - 0.08, ix1 + 0.08, 0.90, 0.94, iz0 - 0.08, iz1 + 0.08, counter, false);
-    for (const sx of [0.3, 0.85]) fb(ix0 + sx - 0.17, ix0 + sx + 0.17, 0, 0.68, iz0 - 0.55 - 0.17, iz0 - 0.55 + 0.17, black, false);
-    fb(XW, XW + 0.78, 0, 1.78, EZ1 - 0.98, EZ1 - 0.04, steel);                  // frigo
-    fb(XW, XW + 0.62, 1.82, H, EZ1 - 1.0, EZ1 - 0.04, cream, false);
-    // armoire la plus proche du corridor : coin à 45° (bas, comptoir et haut)
+    const fd = (x0, x1, y0, y1, z0, z1, m) => boxXYZ(x0, x1, y0, y1, z0, z1, m, { cast: false });
+    // panneau de façade : plan c sur l'axe ax, sortant dans le sens s, entre a0 et a1 sur l'autre axe
+    const slab = (ax, c, s, a0, a1, y0, y1, m, th = 0.018) => {
+      const lo = Math.min(c, c + s * th), hi = Math.max(c, c + s * th);
+      return ax === 'x' ? fd(lo, hi, y0, y1, a0, a1, m) : fd(a0, a1, y0, y1, lo, hi, m);
+    };
+    const bar = (ax, c, s, a0, a1, y0, y1, m) => slab(ax, c + s * 0.018, s, a0, a1, y0, y1, m, 0.022);
+    const lowerRun = (ax, c, s, a0, a1) => {
+      const n = Math.max(1, Math.round((a1 - a0) / 0.5)), w = (a1 - a0) / n;
+      for (let i = 0; i < n; i++) {
+        const b0 = a0 + i * w + 0.0025, b1 = a0 + (i + 1) * w - 0.0025, mid = (b0 + b1) / 2;
+        slab(ax, c, s, b0, b1, 0.735, 0.895, cream); slab(ax, c, s, b0, b1, 0.04, 0.73, cream);
+        bar(ax, c, s, mid - 0.07, mid + 0.07, 0.805, 0.82, steelD);
+        const hx = i % 2 ? b0 + 0.05 : b1 - 0.05; bar(ax, c, s, hx - 0.008, hx + 0.008, 0.58, 0.70, steelD);
+      }
+    };
+    const UT = H - 0.12;                                                        // haut des portes : la moulure d'armoire est au-dessus
+    const upperRun = (ax, c, s, a0, a1, y0) => {
+      const n = Math.max(1, Math.round((a1 - a0) / 0.45)), w = (a1 - a0) / n;
+      for (let i = 0; i < n; i++) {
+        const b0 = a0 + i * w + 0.0025, b1 = a0 + (i + 1) * w - 0.0025, hx = i % 2 ? b0 + 0.05 : b1 - 0.05;
+        slab(ax, c, s, b0, b1, y0 + 0.003, UT, cream); bar(ax, c, s, hx - 0.008, hx + 0.008, y0 + 0.03, y0 + 0.15, steelD);
+      }
+    };
+    const cabCrown = (L, rot, x, z) => {
+      const m = mesh(new THREE.ExtrudeGeometry(prof, { depth: L, bevelEnabled: false }), cream, { cast: false }); m.rotation.y = rot; m.position.set(x, H, z); scene.add(m);
+    };
     const prism = (x0, x1, y0, y1, z0, z1, c, m, solid) => {
       const sh = new THREE.Shape(); sh.moveTo(x0, -z0); sh.lineTo(x1 - c, -z0); sh.lineTo(x1, -(z0 + c)); sh.lineTo(x1, -z1); sh.lineTo(x0, -z1); sh.closePath();
       const g = new THREE.ExtrudeGeometry(sh, { depth: y1 - y0, bevelEnabled: false }); g.rotateX(-Math.PI / 2); g.translate(0, y0, 0);
       const me = mesh(g, m, solid ? { solid: true } : {}); scene.add(me); if (solid) registerStatic(me); return me;
     };
+    const diagDoor = (xa, za, xb, zb, y0, y1, hy0, hy1) => {            // porte à 45° (normale vers la pièce : (dz, -dx))
+      const dx = xb - xa, dz = zb - za, L = Math.hypot(dx, dz), an = Math.atan2(dz, dx), nx = dz / L, nz = -dx / L;
+      const d = mesh(new THREE.BoxGeometry(L - 0.01, y1 - y0, 0.018), cream, { cast: false });
+      d.rotation.y = -an; d.position.set((xa + xb) / 2 + nx * 0.009, (y0 + y1) / 2, (za + zb) / 2 + nz * 0.009); scene.add(d);
+      const hd = mesh(new THREE.BoxGeometry(0.016, hy1 - hy0, 0.022), steelD, { cast: false });
+      hd.rotation.y = -an; hd.position.set(xa + dx * 0.85 + nx * 0.029, (hy0 + hy1) / 2, za + dz * 0.85 + nz * 0.029); scene.add(hd);
+    };
+    const dome = (x, z, r = 0.16) => {                                 // plafonnier à dôme
+      const b = cyl(r, r, 0.025, white, 28); b.position.set(x, H - 0.0125, z); b.castShadow = false; scene.add(b);
+      const g = mesh(new THREE.SphereGeometry(r * 0.94, 28, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xfff6e6, emissive: 0xffeccc, emissiveIntensity: 0.85, roughness: 0.4, side: THREE.DoubleSide }), { cast: false });
+      g.position.set(x, H - 0.025, z); scene.add(g);
+    };
+    dome(PX1 + 1.8, 2.2); dome(PX1 + 1.8, 6.6);
+
+    /* ---- salle à manger ---- */
+    const cx = (PX1 + EX1) / 2 - 0.1, tz0 = 0.95, tz1 = 3.15;
+    { const t = mesh(new RoundedBoxGeometry(1.05, 0.05, tz1 - tz0, 3, 0.015), walnut); t.position.set(cx, 0.745, (tz0 + tz1) / 2); scene.add(t);
+      fd(cx - 0.45, cx + 0.45, 0.66, 0.72, tz0 + 0.12, tz1 - 0.12, mat(0x4a2e20, 0.6));                      // tablier
+      for (const sx of [-1, 1]) fd(cx + sx * 0.38 - 0.03, cx + sx * 0.38 + 0.03, 0, 0.66, tz0 + 0.18, tz1 - 0.18, black);
+      fd(cx - 0.38, cx + 0.38, 0.10, 0.15, (tz0 + tz1) / 2 - 0.03, (tz0 + tz1) / 2 + 0.03, black);          // traverse
+      staticBox(cx - 0.52, cx + 0.52, 0, 0.77, tz0, tz1); }
+    const chair = (x, z, dir) => {                                      // dir = +1 : regarde vers +x
+      const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = dir > 0 ? 0 : Math.PI; scene.add(g);
+      const seat = mesh(new RoundedBoxGeometry(0.44, 0.05, 0.44, 2, 0.012), chairM); seat.position.set(0, 0.445, 0); g.add(seat);
+      for (const lx of [-0.19, 0.19]) for (const lz of [-0.19, 0.19]) boxXYZ(lx - 0.018, lx + 0.018, 0, 0.42, lz - 0.018, lz + 0.018, black, { cast: false }, g);
+      for (const lz of [-0.19, 0.19]) boxXYZ(-0.2 - 0.018, -0.2 + 0.018, 0.42, 0.90, lz - 0.018, lz + 0.018, black, { cast: false }, g);
+      for (const yy of [0.58, 0.69, 0.80]) boxXYZ(-0.215, -0.185, yy, yy + 0.07, -0.19, 0.19, blackSoft, { cast: false }, g);
+      staticBox(x - 0.22, x + 0.22, 0, 0.9, z - 0.22, z + 0.22);
+    };
+    for (const sx of [-1, 1]) for (const cz of [1.3, 2.05, 2.8]) chair(cx + sx * 0.78, cz, -sx);
+    // étagère d'angle noire (coin de la fenêtre)
+    { const c0 = PX1 + 0.02, c1 = PX1 + 0.34, z0 = 0.02, z1 = 0.34;
+      for (const px of [c0, c1 - 0.025]) for (const pz of [z0, z1 - 0.025]) fd(px, px + 0.025, 0, 1.0, pz, pz + 0.025, black);
+      for (const yy of [0.05, 0.38, 0.70, 0.975]) fd(c0, c1, yy, yy + 0.025, z0, z1, black);
+      staticBox(c0, c1, 0, 1.0, z0, z1); }
+    // buffet noir contre le mur du fond de la salle à manger
+    { const bx0 = EX1 - 0.40, bz0 = 2.80, bz1 = 4.40;
+      for (const lz of [bz0 + 0.06, bz1 - 0.06]) for (const lx of [bx0 + 0.06, EX1 - 0.06]) fd(lx - 0.03, lx + 0.03, 0, 0.10, lz - 0.03, lz + 0.03, black);
+      fb(bx0, EX1, 0.10, 0.86, bz0, bz1, black); fd(bx0 - 0.01, EX1, 0.86, 0.885, bz0 - 0.01, bz1 + 0.01, blackSoft);
+      const n = 4, w = (bz1 - bz0) / n;
+      for (let i = 0; i < n; i++) { const a0 = bz0 + i * w + 0.004, a1 = bz0 + (i + 1) * w - 0.004;
+        slab('x', bx0, -1, a0, a1, 0.12, 0.84, blackSoft, 0.016);
+        const hz = i % 2 ? a0 + 0.05 : a1 - 0.05; fd(bx0 - 0.04, bx0 - 0.016, 0.72, 0.76, hz - 0.012, hz + 0.012, steel); }
+      staticBox(bx0, EX1, 0, 0.9, bz0, bz1); }
+    // climatiseur mural au-dessus du buffet
+    { const ac = mesh(new RoundedBoxGeometry(0.26, 0.30, 1.1, 3, 0.04), mat(0xf4f3ee, 0.4), { cast: false }); ac.position.set(EX1 - 0.15, 2.10, 3.55); scene.add(ac);
+      fd(EX1 - 0.29, EX1 - 0.12, 1.955, 1.975, 3.04, 4.06, mat(0x3a3e44, 0.5)); fd(EX1 - 0.284, EX1 - 0.27, 2.17, 2.19, 3.95, 3.99, mat(0x6fd36f, 0.3)); }
+
+    /* ---- cuisine : comptoir le long du mur +x ---- */
+    const SZ0 = EZ1 - 0.41 - 0.76, SZ1 = EZ1 - 0.41, FX = EX1 - 0.62;
+    fb(FX, EX1, 0, 0.90, 4.85, SZ0, creamBody); fb(EX1 - 0.66, EX1, 0.90, 0.94, 4.85, SZ0, counter, false);
+    fb(FX, EX1, 0, 0.90, SZ1, EZ1, creamBody); fb(EX1 - 0.66, EX1, 0.90, 0.94, SZ1, EZ1, counter, false);
+    lowerRun('x', FX, -1, 4.85, 6.05); lowerRun('x', FX, -1, 6.65, SZ0); lowerRun('x', FX, -1, SZ1, EZ1);
+    // lave-vaisselle
+    slab('x', FX, -1, 6.07, 6.63, 0.04, 0.89, steel, 0.02); bar('x', FX - 0.002, -1, 6.12, 6.58, 0.83, 0.85, steelD); slab('x', FX - 0.02, -1, 6.10, 6.60, 0.865, 0.885, black, 0.004);
+    // cuisinière (30 po) : four, vitre, poignée, dessus, brûleurs, panneau de commande
+    fb(FX, EX1 - 0.01, 0, 0.93, SZ0, SZ1, steelD);
+    slab('x', FX, -1, SZ0 + 0.02, SZ1 - 0.02, 0.06, 0.85, steel, 0.025); slab('x', FX - 0.025, -1, SZ0 + 0.10, SZ1 - 0.10, 0.28, 0.68, glassDark, 0.004);
+    slab('x', FX - 0.029, -1, SZ0 + 0.07, SZ1 - 0.07, 0.74, 0.765, steelD, 0.035);
+    fd(FX - 0.02, EX1 - 0.01, 0.93, 0.945, SZ0, SZ1, black);
+    for (const bx of [EX1 - 0.20, EX1 - 0.45]) for (const bz of [SZ0 + 0.19, SZ0 + 0.57]) { const bu = cyl(0.085, 0.085, 0.012, steelD, 24); bu.position.set(bx, 0.951, bz); bu.castShadow = false; scene.add(bu); const bc = cyl(0.04, 0.04, 0.016, black, 16); bc.position.set(bx, 0.955, bz); bc.castShadow = false; scene.add(bc); }
+    fd(EX1 - 0.10, EX1 - 0.01, 0.945, 1.10, SZ0, SZ1, steel);
+    for (let i = 0; i < 5; i++) { const k = cyl(0.017, 0.017, 0.025, black, 12); k.rotation.z = Math.PI / 2; k.position.set(EX1 - 0.10 - 0.0125, 1.03, SZ0 + 0.1 + i * 0.14); k.castShadow = false; scene.add(k); }
+    // armoires hautes jusqu'au plafond, avec moulure de la couleur des armoires
+    fb(EX1 - 0.35, EX1, 1.45, H, 5.05, EZ1, creamBody, false); upperRun('x', EX1 - 0.35, -1, 5.05, EZ1, 1.45); cabCrown(EZ1 - 5.05, Math.PI, EX1 - 0.35, EZ1);
+
+    /* ---- côté salle de bain : frigo, armoires avec coin à 45° ---- */
+    { const fz0 = EZ1 - 0.98, fz1 = EZ1 - 0.04, fzm = (fz0 + fz1) / 2, fxs = XW + 0.78;
+      fb(XW, fxs, 0, 1.78, fz0, fz1, steelD);
+      slab('x', fxs, 1, fz0 + 0.01, fzm - 0.003, 0.55, 1.77, steel, 0.03); slab('x', fxs, 1, fzm + 0.003, fz1 - 0.01, 0.55, 1.77, steel, 0.03);
+      slab('x', fxs, 1, fz0 + 0.01, fz1 - 0.01, 0.03, 0.535, steel, 0.03);
+      for (const sz of [-0.05, 0.05]) bar('x', fxs + 0.012, 1, fzm + sz - 0.009, fzm + sz + 0.009, 0.95, 1.50, steelD);
+      bar('x', fxs + 0.012, 1, fzm - 0.25, fzm + 0.25, 0.45, 0.47, steelD);
+      fb(XW, XW + 0.62, 1.82, H, EZ1 - 1.0, EZ1 - 0.04, creamBody, false); upperRun('x', XW + 0.62, 1, EZ1 - 1.0, EZ1 - 0.04, 1.82); cabCrown(0.96, 0, XW + 0.62, EZ1 - 1.0); }
     { const z0 = LB + 1.175, z1 = EZ1 - 1.02;
-      prism(XW, XW + 0.62, 0, 0.90, z0, z1, 0.5, cream, true); prism(XW, XW + 0.66, 0.90, 0.94, z0, z1, 0.5, counter, false);
-      prism(XW, XW + 0.35, 1.45, H, z0, z1, 0.3, cream, false); }
-    // porte-patio coulissante au fond de la cuisine, avec son store
-    const px0 = PD0, px1 = PD1, wz = EZ1 + 0.06;   // porte-patio coulissante vitrée (on voit à travers)
+      prism(XW, XW + 0.62, 0, 0.90, z0, z1, 0.5, creamBody, true); prism(XW, XW + 0.66, 0.90, 0.94, z0, z1, 0.5, counter, false);
+      prism(XW, XW + 0.35, 1.45, H, z0, z1, 0.3, creamBody, false);
+      lowerRun('x', XW + 0.62, 1, z0 + 0.5, z1); upperRun('x', XW + 0.35, 1, z0 + 0.3, z1, 1.45);
+      diagDoor(XW + 0.12, z0, XW + 0.62, z0 + 0.5, 0.04, 0.89, 0.50, 0.70); diagDoor(XW + 0.05, z0, XW + 0.35, z0 + 0.3, 1.453, UT, 1.48, 1.60);
+      cabCrown(z1 - (z0 + 0.3), 0, XW + 0.35, z0 + 0.3); cabCrown(Math.hypot(0.3, 0.3), Math.PI / 4, XW + 0.05, z0); }
+
+    /* ---- îlot et tabourets ---- */
+    const ix0 = EX1 - 0.62 - 1.0 - 1.15, ix1 = ix0 + 1.15, iz0 = 5.75, iz1 = 7.45;
+    fb(ix0, ix1, 0, 0.90, iz0, iz1, creamBody); fb(ix0 - 0.08, ix1 + 0.08, 0.90, 0.94, iz0 - 0.08, iz1 + 0.08, counter, false);
+    lowerRun('x', ix0, -1, iz0, iz1); lowerRun('x', ix1, 1, iz0, iz1);
+    for (const sx of [0.3, 0.85]) {
+      const sx0 = ix0 + sx, sz0 = iz0 - 0.55;
+      const seat = cyl(0.17, 0.165, 0.05, blackSoft, 24); seat.position.set(sx0, 0.655, sz0); scene.add(seat);
+      for (let k = 0; k < 4; k++) { const an = Math.PI / 4 + k * Math.PI / 2, lg = cyl(0.012, 0.016, 0.63, black, 8); lg.position.set(sx0 + Math.cos(an) * 0.13, 0.315, sz0 + Math.sin(an) * 0.13); lg.castShadow = false; scene.add(lg); }
+      const rg = mesh(new THREE.TorusGeometry(0.125, 0.008, 6, 20), black, { cast: false }); rg.rotation.x = Math.PI / 2; rg.position.set(sx0, 0.27, sz0); scene.add(rg);
+    }
+    // porte-patio coulissante vitrée au fond de la cuisine, avec son store
+    const px0 = PD0, px1 = PD1, wz = EZ1 + 0.06;
     const glass = new THREE.MeshStandardMaterial({ color: 0xcfe0ee, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.16, depthWrite: false });
     gb(scene, px0 + 0.02, px1 - 0.02, 0.02, 0.09, wz - 0.06, wz, white); gb(scene, px0 + 0.02, px1 - 0.02, PDH - 0.09, PDH, wz - 0.06, wz, white);
     gb(scene, px0 + 0.02, px0 + 0.09, 0.02, PDH, wz - 0.06, wz, white); gb(scene, px1 - 0.09, px1 - 0.02, 0.02, PDH, wz - 0.06, wz, white);
