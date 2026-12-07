@@ -927,6 +927,16 @@ function build() {
   const skin = (x0, x1, y0, y1, z0, z1, mat) => boxXYZ(x0, x1, y0, y1, z0, z1, mat, { cast: false });
   const base = (x0, x1, z0, z1) => skin(x0, x1, 0, 0.12, z0, z1, M.trim);
 
+  const tileMatW = std(rep(TX.tileStair, 1, 1), { bumpScale: 1 });
+  const tileFloor = (x0, x1, z0, z1) => {
+    const ox = 1.96, oz = LB, y = 0.004;                                      // origine de la trame = coin du fond du corridor B
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute([x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z1], 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute([(z0 - oz) / 0.9, (x0 - ox) / 1.8, (z0 - oz) / 0.9, (x1 - ox) / 1.8, (z1 - oz) / 0.9, (x1 - ox) / 1.8, (z1 - oz) / 0.9, (x0 - ox) / 1.8], 2));
+    g.setIndex([0, 2, 1, 0, 3, 2]); g.computeVertexNormals();
+    if (g.attributes.normal.getY(0) < 0) { g.setIndex([0, 1, 2, 0, 2, 3]); g.computeVertexNormals(); }
+    const m = mesh(g, tileMatW, { cast: false }); scene.add(m); return m;
+  };
   /* ---------- corridor A : derrière l'ouverture (garde-robe sur le côté, puis coin repas) ---------- */
   // Plan de l'utilisateur (pas à l'échelle) : le garde-robe a son propre mur côté façade ; après lui, l'entrée s'élargit jusqu'au mur extérieur (z = 0),
   // la porte d'entrée est sur ce mur, puis un petit mur et l'ouverture vers la salle à manger.
@@ -1016,19 +1026,28 @@ function build() {
   const hl1 = new THREE.PointLight(0xfff0dd, 1.2, 6, 2); hl1.position.set(4.15, 2.15, (AZ0 + AZ1) / 2); scene.add(hl1); hallLights.push(hl1);
 
   /* ---------- coin repas (aperçu : murs, sol, porte arrière) ---------- */
-  const EX0 = PX1, EX1 = PX1 + 2.60, EZ0 = 0.0, EZ1 = 7.90, DZ = 3.05;   // salle à manger z 0 -> 3,05 (bois) ; cuisine z 3,05 -> 7,90 (céramique)
-  boxXYZ(AX1, EX1 + T, -0.02, 0.002, EZ0, DZ, M.floorX, { cast: false });                 // salle à manger : bois
-  { const k = std(rotSet(TX.tileStair, (EZ1 - DZ) / 0.9, (EX1 + T - AX1) / 1.8), { bumpScale: 1 });
-    boxXYZ(AX1, EX1 + T, -0.02, 0.004, DZ, EZ1, k, { cast: false }); }                    // cuisine : même céramique que le corridor aux 3 portes
+  const EX0 = PX1, EX1 = PX1 + 2.60, EZ0 = 0.0, DZ = 3.66, EZ1 = DZ + 4.115;   // salle à manger : 12 pi (z 0 -> 3,66, bois) ; cuisine : 13,5 pi (céramique)
+  boxXYZ(AX1, EX1 + T, -0.02, 0.002, EZ0, DZ, std(rep(TX.floor, (EX1 + T - AX1) / 0.76, (DZ - EZ0) / 2.4), { bumpScale: 2.0 }), { cast: false });   // salle à manger : bois, lames dans l'autre sens
+  boxXYZ(AX1, EX1 + T, -0.04, 0.0, DZ, EZ1, M.white, { cast: false });
+  tileFloor(AX1, EX1 + T, DZ, EZ1);                                                         // cuisine : prolonge exactement la céramique du corridor aux 3 portes
   boxXYZ(AX1, EX1 + T, 0, H, EZ1, EZ1 + T, M.greige, o);                                  // mur du fond de la cuisine
   base(PX1, EX1, EZ1 - 0.016, EZ1); crown(EX1 - EX0, Math.PI / 2, EX0, EZ1);
   const hl4 = new THREE.PointLight(0xfff0dd, 1.0, 6, 2); hl4.position.set(PX1 + 1.3, 2.2, 5.6); scene.add(hl4); hallLights.push(hl4);
   // cloison sud de la salle à manger / cuisine : escalier vers le bas (z 1,95 -> 2,85), rangement, ouverture vers le corridor B (z 4,60 -> 5,575)
-  boxXYZ(AX1, PX1, 2.03, H, 1.95, 2.85, M.greige, o); put(doorUnit(0.90, 2.03, { noLeaf: true }), PX1, 2.85, Math.PI / 2);
-  boxXYZ(AX1, PX1, 0, H, 2.85, LB, M.greige, o);
+    boxXYZ(AX1, PX1, 2.032, H, 1.95, 2.712, M.greige, o);
+  {
+    const dw = 0.762, dh = 2.032, g = doorUnit(dw, dh, { noLeaf: true });
+    gb(g, 0.002, dw - 0.002, 0.005, dh - 0.01, 0.0, 0.02, M.white);
+    const pane = new THREE.MeshStandardMaterial({ color: 0xe9f1fa, emissive: 0xdfeaf7, emissiveIntensity: 0.35, roughness: 0.2 });
+    const mx = 0.09, y0 = 0.16, y1 = dh - 0.12, gap = 0.025, pw = (dw - 2 * mx - 2 * gap) / 3, ph = (y1 - y0 - 4 * gap) / 5;
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 5; j++) gb(g, mx + i * (pw + gap), mx + i * (pw + gap) + pw, y0 + j * (ph + gap), y0 + j * (ph + gap) + ph, 0.02, 0.028, pane);
+    const kn = cyl(0.025, 0.025, 0.04, M.black, 14); kn.rotation.x = Math.PI / 2; kn.position.set(0.07, 1.0, 0.04); g.add(kn);
+    put(g, PX1, 2.712, Math.PI / 2);
+  }
+  boxXYZ(AX1, PX1, 0, H, 2.712, LB, M.greige, o);
   boxXYZ(AX1, PX1, 2.03, H, LB, LB + 0.975, M.greige, o); put(doorUnit(0.975, 2.03, { noLeaf: true }), AX1, LB, -Math.PI / 2);
   boxXYZ(AX1, PX1, 0, H, LB + 0.975, EZ1 + T, M.greige, o);
-  base(PX1, PX1 + 0.016, 2.85, LB); base(PX1, PX1 + 0.016, LB + 0.975, EZ1);
+  base(PX1, PX1 + 0.016, 2.712, LB); base(PX1, PX1 + 0.016, LB + 0.975, EZ1);
   // cage d'escalier (z 1,71 -> 3,05) : palier puis marches qui descendent vers le salon
   { const SZ0 = AZ1 + T, SZ1 = 3.05, SW = M.wall, tl = M.tileWarm;
     boxXYZ(5.50, AX1, -0.02, 0.004, SZ0, SZ1, tl, { cast: false, uv: 0.6 });
@@ -1103,7 +1122,7 @@ function build() {
      Mur « salon » (z = LB) : coin du fond → 42 cm → porte du salon → 105 cm → autre porte.
      Mur d'en face : une porte presque dans le coin, l'autre à 32 cm. Portes 30 × 80 po (0,762 × 2,032 m). */
   const BX0 = DX0 - 0.42, BX1 = AX1, BZ0 = LB, BZ1 = LB + 0.975, DWB = 0.762, DHB = 2.032;
-  boxXYZ(BX0, BX1, -0.02, 0.004, BZ0, BZ1, std(rotSet(TX.tileStair, 0.975 / 0.9, (BX1 - BX0) / 1.8), { bumpScale: 1 }), { cast: false });
+  boxXYZ(BX0, BX1, -0.04, 0.0, BZ0, BZ1, M.white, { cast: false }); tileFloor(BX0, BX1, BZ0, BZ1);
   skin(DX0, DX1, 0.001, 0.009, LB - 0.05, LB, M.thresh);                        // barre de seuil
   boxXYZ(BX0 - T, BX0, 0, H, BZ0, BZ1 + T, M.greige, o);                        // mur du fond (porte du garde-robe)
   boxXYZ(BX0 - T, BX1 + T, 0, H, BZ1, BZ1 + T, M.greige, o);                    // mur d'en face (2 portes)
