@@ -932,24 +932,30 @@ function build() {
   boxXYZ(AX0, AX1, -0.02, 0.004, AZ0, AZ1, M.tileWarm, { cast: false, uv: 0.6 });
   skin(W, W + T, 0.001, 0.009, OZ0, OZ1, M.thresh);                          // barre de seuil
   skin(W, W + T, 0, OH, OZ0, OZ0 + 0.003, M.greige);                         // retour gauche de l'ouverture, peint
-  const FD0 = 4.04, FDW = 0.86, FD1 = FD0 + FDW;                                // porte d'entrée (vitrée), face au miroir en diagonale
+  const FD0 = 3.96, FDW = 0.86, FD1 = FD0 + FDW;                                // porte d'entrée (vitrée), face au miroir en diagonale
   boxXYZ(AX0, FD0, 0, H, AZ0 - T, AZ0, M.greige, o); boxXYZ(FD1, PX1, 0, H, AZ0 - T, AZ0, M.greige, o);
   boxXYZ(FD0, FD1, 2.03, H, AZ0 - T, AZ0, M.greige, o); staticBox(FD0, FD1, 0, H, AZ0 - T, AZ0);
-  boxXYZ(AX0, PX1, 0, H, AZ1, AZ1 + T, M.wall, o);                           // mur droit (clair)
+  const BAYX = 4.50, BAYZ = 2.30;                                              // l'entrée s'élargit vers la cuisine : petit mur entre la porte et l'ouverture
+  boxXYZ(AX0, BAYX, 0, H, AZ1, AZ1 + T, M.wall, o);                           // mur droit (clair)
+  boxXYZ(BAYX - T, BAYX, 0, H, AZ1 + T, BAYZ + T, M.wall, o);                  // flanc ouest de l'alcôve
+  boxXYZ(BAYX, PX1, 0, H, BAYZ, BAYZ + T, M.wall, o);                          // fond de l'alcôve
+  boxXYZ(BAYX, AX1, -0.02, 0.004, AZ1, BAYZ, M.tileWarm, { cast: false, uv: 0.6 });
+  skin(BAYX, AX1, 0, 0.12, BAYZ - 0.016, BAYZ, M.trim);
+  skin(BAYX, BAYX + 0.016, 0, 0.12, AZ1, BAYZ, M.trim);
   // cloison du fond avec embrasure (z 0,85 → 1,59)
-  const DZ0 = 0.85;
+  const DZ0 = 1.38;
   boxXYZ(AX1, PX1, 0, H, 0.08, DZ0, M.greige, o);
-  boxXYZ(AX1, PX1, 2.03, H, DZ0, AZ1, M.greige, o);
-  boxXYZ(AX1, PX1, 0, H, AZ1, 2.92, M.greige, o);
-  put(doorUnit(AZ1 - DZ0, 2.03, { noLeaf: true }), AX1, DZ0, -Math.PI / 2);
+  boxXYZ(AX1, PX1, 2.03, H, DZ0, BAYZ, M.greige, o);
+  boxXYZ(AX1, PX1, 0, H, BAYZ, 2.92, M.greige, o);
+  put(doorUnit(BAYZ - DZ0, 2.03, { noLeaf: true }), AX1, DZ0, -Math.PI / 2);
   // garde-robe à portes pliantes (4 vantaux) sur le mur gauche
-  put(doorUnit(0.62, 2.05, { leaves: 2 }), 3.40, AZ0, 0);
+  put(doorUnit(0.54, 2.05, { leaves: 2 }), 3.38, AZ0, 0);
   // plinthes, moulures
   base(AX0, AX1, AZ0, AZ0 + 0.016); base(AX0, AX1, AZ1 - 0.016, AZ1);
-  crown(AX1 - AX0, -Math.PI / 2, AX1, AZ0); crown(AX1 - AX0, Math.PI / 2, AX0, AZ1);
+  crown(AX1 - AX0, -Math.PI / 2, AX1, AZ0); crown(BAYX - AX0, Math.PI / 2, AX0, AZ1);
   // plinthe chauffante (mur droit)
-  boxXYZ(3.55, 4.55, 0.05, 0.22, AZ1 - 0.085, AZ1, M.white, { solid: true });
-  boxXYZ(3.60, 4.50, 0.15, 0.175, AZ1 - 0.087, AZ1 - 0.084, M.black, { cast: false });
+  boxXYZ(3.55, 4.40, 0.05, 0.22, AZ1 - 0.085, AZ1, M.white, { solid: true });
+  boxXYZ(3.60, 4.35, 0.15, 0.175, AZ1 - 0.087, AZ1 - 0.084, M.black, { cast: false });
   // miroir rond à cadre de bois profond, suspendu par une corde en triangle ; tablette porte-cadre et décorations
   {
     const rope = new THREE.MeshStandardMaterial({ color: 0xb59a6a, roughness: 1 }), wood = new THREE.MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.55 });
