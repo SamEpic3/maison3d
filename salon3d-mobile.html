@@ -1027,14 +1027,17 @@ function build() {
 
   /* ---------- coin repas (aperçu : murs, sol, porte arrière) ---------- */
   const EX0 = PX1, EX1 = PX1 + 3.66, EZ0 = 0.0, DZ = LB, EZ1 = LB + 3.96;   // largeur (x) : salle à manger 12 pi ; cuisine 13,5 pi côté salle de bain (XW) ; la cuisine (13 pi de long) commence au mur du rangement (z = LB)
-  const XW = PX1 - 0.457, ZJ = 6.30;                                      // la cuisine s'élargit de 1,5 pi (jusqu'à x = XW) à partir de z = ZJ
+  const XW = PX1 - 0.457;                                                 // le mur sud de la cuisine recule de 1,5 pi (x = XW) dès le coin du mur du corridor (z = LB) ; le haut de l'ouverture du corridor recule aussi
   boxXYZ(AX1, EX1 + T, -0.02, 0.002, EZ0, DZ, std(rep(TX.floor, (EX1 + T - AX1) / 0.76, (DZ - EZ0) / 2.4), { bumpScale: 2.0 }), { cast: false });   // salle à manger : bois, lames dans l'autre sens
   boxXYZ(AX1, EX1 + T, -0.04, 0.0, DZ, EZ1, M.white, { cast: false });
   tileFloor(AX1, EX1 + T, DZ, EZ1);
-  boxXYZ(XW - T, AX1, -0.04, 0.0, ZJ, EZ1, M.white, { cast: false }); tileFloor(XW, AX1, ZJ + T, EZ1);                                                         // cuisine : prolonge exactement la céramique du corridor aux 3 portes
+  boxXYZ(XW - T, AX1, -0.04, 0.0, LB, EZ1, M.white, { cast: false }); tileFloor(XW - T, AX1, LB, EZ1);                                                         // cuisine : prolonge exactement la céramique du corridor aux 3 portes
   boxXYZ(XW - T, EX1 + T, 0, H, EZ1, EZ1 + T, M.greige, o);                               // mur du fond de la cuisine (porte-patio)
-  boxXYZ(XW - T, PX1, 0, H, ZJ, ZJ + T, M.greige, o); boxXYZ(XW - T, XW, 0, H, ZJ + T, EZ1, M.greige, o);   // décrochement : cuisine plus large côté salle de bain
-  base(XW, XW + 0.016, ZJ + T, EZ1);
+  boxXYZ(XW - T, PX1, 0, H, LB - T, LB, M.greige, o);                                        // décrochement : face du mur du corridor/rangement, de la salle à manger (x = PX1) jusqu'au mur reculé (x = XW)
+  boxXYZ(XW - T, XW, 2.032, H, LB, LB + 0.975, M.greige, o);                               // haut de l'ouverture du corridor, reculé lui aussi
+  put(doorUnit(0.975, 2.032, { noLeaf: true }), XW - T, LB, -Math.PI / 2);
+  boxXYZ(XW - T, XW, 0, H, LB + 0.975, EZ1 + T, M.greige, o);                              // mur sud de la cuisine, reculé
+  base(XW, PX1, LB, LB + 0.016); base(XW, XW + 0.016, LB + 0.975, EZ1);
   base(PX1, EX1, EZ1 - 0.016, EZ1); crown(EX1 - EX0, Math.PI / 2, EX0, EZ1);
   const hl4 = new THREE.PointLight(0xfff0dd, 1.0, 6, 2); hl4.position.set(PX1 + 1.8, 2.2, 6.6); scene.add(hl4); hallLights.push(hl4);
   // cloison sud de la salle à manger / cuisine : escalier vers le bas (z 1,95 -> 2,85), rangement, ouverture vers le corridor B (z 4,60 -> 5,575)
@@ -1049,9 +1052,7 @@ function build() {
     put(g, PX1, 2.712, Math.PI / 2);
   }
   boxXYZ(AX1, PX1, 0, H, 2.712, LB, M.greige, o);
-  boxXYZ(AX1, PX1, 2.03, H, LB, LB + 0.975, M.greige, o); put(doorUnit(0.975, 2.03, { noLeaf: true }), AX1, LB, -Math.PI / 2);
-  boxXYZ(AX1, PX1, 0, H, LB + 0.975, ZJ, M.greige, o);
-  base(PX1, PX1 + 0.016, 2.712, LB); base(PX1, PX1 + 0.016, LB + 0.975, ZJ);
+  base(PX1, PX1 + 0.016, 2.712, LB);
   // cage d'escalier (z 1,71 -> 3,05) : palier puis marches qui descendent vers le salon
   { const SZ0 = AZ1 + T, SZ1 = 3.05, SW = M.wall, tl = M.tileWarm;
     boxXYZ(5.50, AX1, -0.02, 0.004, SZ0, SZ1, tl, { cast: false, uv: 0.6 });
@@ -1085,7 +1086,7 @@ function build() {
   }
   boxXYZ(EX1, EX1 + T, 0, H, EZ0, EZ1, M.greige, o);
   { const c = boxXYZ(AX1 - 0.1, EX1 + T + 0.1, H, H + 0.12, EZ0 - T - 0.1, EZ1 + T + 0.1, M.wall.clone(), { uv: 1.2 }); extraCeilings.push(c); }
-  { const c = boxXYZ(XW - T - 0.1, AX1, H, H + 0.12, ZJ, EZ1 + T + 0.1, M.wall.clone(), { uv: 1.2 }); extraCeilings.push(c); }
+  { const c = boxXYZ(XW - T - 0.1, AX1, H, H + 0.12, LB, EZ1 + T + 0.1, M.wall.clone(), { uv: 1.2 }); extraCeilings.push(c); }
   base(EX1 - 0.016, EX1, EZ0, EZ1);
   crown(EZ1 - EZ0, Math.PI, EX1, EZ1); crown(EZ1 - EZ0, 0, EX0, EZ0);
   /* ---- meubles principaux, très approximatifs (volumes seulement, pour juger des dimensions) ---- */
@@ -1113,8 +1114,8 @@ function build() {
     for (const sx of [0.3, 0.85]) fb(ix0 + sx - 0.17, ix0 + sx + 0.17, 0, 0.68, iz0 - 0.55 - 0.17, iz0 - 0.55 + 0.17, black, false);
     fb(XW, XW + 0.78, 0, 1.78, EZ1 - 0.98, EZ1 - 0.04, steel);                  // frigo
     fb(XW, XW + 0.62, 1.82, 2.40, EZ1 - 1.0, EZ1 - 0.04, cream, false);
-    fb(XW, XW + 0.62, 0, 0.90, ZJ + 0.15, EZ1 - 1.02, cream); fb(XW, XW + 0.66, 0.90, 0.94, ZJ + 0.15, EZ1 - 1.02, counter, false);
-    fb(XW, XW + 0.35, 1.45, 2.25, ZJ + 0.15, EZ1 - 1.02, cream, false);
+    fb(XW, XW + 0.62, 0, 0.90, LB + 1.175, EZ1 - 1.02, cream); fb(XW, XW + 0.66, 0.90, 0.94, LB + 1.175, EZ1 - 1.02, counter, false);
+    fb(XW, XW + 0.35, 1.45, 2.25, LB + 1.175, EZ1 - 1.02, cream, false);
     // porte-patio coulissante au fond de la cuisine, avec son store
     const px0 = PX1 + 1.6, px1 = px0 + 1.8, wz = EZ1 - 0.02;
     gb(scene, px0, px1, 0.02, 2.1, wz - 0.05, wz, white); gb(scene, px0 + 0.07, px1 - 0.07, 0.09, 2.03, wz - 0.06, wz - 0.052, new THREE.MeshStandardMaterial({ color: 0x1a2230, roughness: 0.1, metalness: 0.2 }));
@@ -1159,7 +1160,7 @@ function build() {
      Il court le long de x, derrière le mur avancé. Largeur = 3 1/4 carreaux de 30 cm (0,975 m).
      Mur « salon » (z = LB) : coin du fond → 42 cm → porte du salon → 105 cm → autre porte.
      Mur d'en face : une porte presque dans le coin, l'autre à 32 cm. Portes 30 × 80 po (0,762 × 2,032 m). */
-  const BX0 = DX0 - 0.42, BX1 = AX1, BZ0 = LB, BZ1 = LB + 0.975, DWB = 0.762, DHB = 2.032;
+  const BX0 = DX0 - 0.42, BX1 = XW - T, BZ0 = LB, BZ1 = LB + 0.975, DWB = 0.762, DHB = 2.032;
   boxXYZ(BX0, BX1, -0.04, 0.0, BZ0, BZ1, M.white, { cast: false }); tileFloor(BX0, BX1, BZ0, BZ1);
   skin(DX0, DX1, 0.001, 0.009, LB - 0.05, LB, M.thresh);                        // barre de seuil
   boxXYZ(BX0 - T, BX0, 0, H, BZ0, BZ1 + T, M.greige, o);                        // mur du fond (porte du garde-robe)
